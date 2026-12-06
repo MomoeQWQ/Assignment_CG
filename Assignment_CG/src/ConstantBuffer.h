@@ -8,6 +8,8 @@ public:
 	ID3D12Resource* constantBuffer;
 	unsigned char* buffer;
 	unsigned int cbSizeInBytes;
+	static constexpr int maxDraws = 64;
+	int drawIndex = 0;
 
 	void init(Core* core, unsigned int sizeInBytes, int frames) 
 	{
@@ -18,7 +20,7 @@ public:
 		heapprops.CreationNodeMask = 1;
 		heapprops.VisibleNodeMask = 1;
 		D3D12_RESOURCE_DESC cbDesc = {};
-		cbDesc.Width = cbSizeInBytes * frames;
+		cbDesc.Width = cbSizeInBytes * frames * maxDraws;
 		cbDesc.Height = 1;
 		cbDesc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
 		cbDesc.DepthOrArraySize = 1;
@@ -31,13 +33,17 @@ public:
 		hr = constantBuffer -> Map(0, NULL, (void**)&buffer);
 	}
 
-	void update(void* data, unsigned int sizeInBytes, int frame)
+	D3D12_GPU_VIRTUAL_ADDRESS update(void* data, unsigned int sizeInBytes, int frame)
 	{
-		memcpy(buffer + (frame * cbSizeInBytes), data, sizeInBytes);
+		UINT64 offset = (frame * maxDraws + drawIndex) * cbSizeInBytes;
+		memcpy(buffer + offset, data, sizeInBytes);
+		D3D12_GPU_VIRTUAL_ADDRESS address = constantBuffer->GetGPUVirtualAddress() + offset;
+		drawIndex++;
+		return address;
 	}
 
-	D3D12_GPU_VIRTUAL_ADDRESS getGPUAddress(int frame)
+	void reset() 
 	{
-		return (constantBuffer -> GetGPUVirtualAddress() + (frame * cbSizeInBytes));
+		drawIndex = 0;
 	}
 };

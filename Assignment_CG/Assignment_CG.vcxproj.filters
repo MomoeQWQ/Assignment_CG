@@ -44,6 +44,18 @@
     <ClInclude Include="src\Mesh.h">
       <Filter>头文件</Filter>
     </ClInclude>
+    <ClInclude Include="src\GEMLoader.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Timer.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Camera.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="src\stb_image.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Text Include="src\shader\static_vs.txt">

@@ -29,6 +29,7 @@ SOFTWARE.
 #include <iostream>
 #include <fstream>
 #include <sstream>
+#include <map>
 
 #pragma warning( disable : 26495)
 

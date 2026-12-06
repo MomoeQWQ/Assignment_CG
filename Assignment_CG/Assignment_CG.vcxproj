@@ -139,12 +139,16 @@
     <ClCompile Include="src\window.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\Camera.h" />
     <ClInclude Include="src\ConstantBuffer.h" />
     <ClInclude Include="src\Core.h" />
+    <ClInclude Include="src\GEMLoader.h" />
     <ClInclude Include="src\GEMMath.h" />
     <ClInclude Include="src\Mesh.h" />
     <ClInclude Include="src\PSOManager.h" />
     <ClInclude Include="src\Shaders.h" />
+    <ClInclude Include="src\stb_image.h" />
+    <ClInclude Include="src\Timer.h" />
     <ClInclude Include="src\Window.h" />
   </ItemGroup>
   <ItemGroup>
