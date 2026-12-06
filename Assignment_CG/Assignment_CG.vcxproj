@@ -148,6 +148,7 @@
     <ClInclude Include="src\PSOManager.h" />
     <ClInclude Include="src\Shaders.h" />
     <ClInclude Include="src\stb_image.h" />
+    <ClInclude Include="src\Texture.h" />
     <ClInclude Include="src\Timer.h" />
     <ClInclude Include="src\Window.h" />
   </ItemGroup>

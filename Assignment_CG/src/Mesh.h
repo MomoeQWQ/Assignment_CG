@@ -2,6 +2,7 @@
 #include "GEMMath.h"
 #include "Core.h"
 #include "GEMLoader.h"
+#include "Texture.h"
 #include <d3d12.h>
 
 struct STATIC_VERTEX
@@ -135,8 +136,9 @@ class StaticMesh
 {
 public:
 	std::vector<Mesh*> meshes;
-	
-	void load(Core* core, std::string filename)
+	std::vector<std::string> textureFilenames;
+
+	void load(Core* core, std::string filename, TextureManager* textures)
 	{
 		GEMLoader::GEMModelLoader loader;
 		std::vector <GEMLoader::GEMMesh> gemmeshes;
@@ -152,13 +154,18 @@ public:
 			}
 			mesh -> init(core, vertices, gemmeshes[i].indices);
 			meshes.push_back(mesh);
+
+			std::string str = gemmeshes[i].material.find("albedo").getValue();
+			textureFilenames.push_back(str);
+			textures->load(core, str);
 		}
 	}
 
-	void draw(Core& core)
+	void draw(Core& core, TextureManager* textures)
 	{
 		for (int i = 0; i < meshes.size(); i++)
 		{
+			textures->bind(core, textureFilenames[i]);
 			meshes[i]->draw(core);
 		}
 	}

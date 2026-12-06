@@ -1,3 +1,4 @@
+#define STB_IMAGE_IMPLEMENTATION
 #include "Window.h"
 #include "Core.h"
 #include "PSOManager.h"
@@ -28,11 +29,13 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	Shader shader;
 	shader.load();
 
+	TextureManager textureManager;
+
 	Mesh mesh;
 	Plane plane;
 	plane.init(&core, mesh);
 	StaticMesh staticMesh;
-	staticMesh.load(&core, "Models/acacia_003.gem");
+	staticMesh.load(&core, "Models/acacia_003.gem",&textureManager);
 
 	PSOManager psos;
 	psos.createPSO(&core, "StaticModel", shader.vertexShader, shader.pixelShader, mesh.inputLayoutDesc);
@@ -51,6 +54,8 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	Matrix4 world = Matrix4::scaling(Vec3(0.01f, 0.01f, 0.01f));
 
 	D3D12_GPU_VIRTUAL_ADDRESS gpuAddress{};
+
+	textureManager.load(&core, "Models/Textures/Textures1_alb.png");
 
 	while(1)
 	{
@@ -71,12 +76,13 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		data.VP = p * camera.getView();
 		gpuAddress = cb.update(&data, sizeof(data), core.swapchain->GetCurrentBackBufferIndex());
 		core.getCommandList()->SetGraphicsRootConstantBufferView(0, gpuAddress);
+		textureManager.bind(core, "Models/Textures/Textures1_alb.png");
 		mesh.draw(core);
 
 		data.W = world;
 		gpuAddress = cb.update(&data, sizeof(data), core.swapchain->GetCurrentBackBufferIndex());
 		core.getCommandList()->SetGraphicsRootConstantBufferView(0, gpuAddress);
-		staticMesh.draw(core);
+		staticMesh.draw(core,&textureManager);
 
 		core.finishFrame();
 
