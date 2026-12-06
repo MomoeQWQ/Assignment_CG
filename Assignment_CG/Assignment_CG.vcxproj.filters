@@ -32,5 +32,25 @@
     <ClInclude Include="src\Core.h">
       <Filter>头文件</Filter>
     </ClInclude>
+    <ClInclude Include="src\Shaders.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="src\PSOManager.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ConstantBuffer.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Mesh.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="src\shader\static_vs.txt">
+      <Filter>资源文件</Filter>
+    </Text>
+    <Text Include="src\shader\static_ps.txt">
+      <Filter>资源文件</Filter>
+    </Text>
   </ItemGroup>
 </Project>

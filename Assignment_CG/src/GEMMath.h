@@ -583,6 +583,38 @@ public:
 		r.a[1][0] = s; r.a[1][1] = c;
 		return r;
 	}
+
+	static Matrix4 perspective(float fovY, float aspect, float nearZ, float farZ)
+	{
+		float f = 1.0f / std::tan(fovY / 2.0f);
+		Matrix4 m;
+		m.a[0][0] = f / aspect;
+		m.a[1][1] = f;
+		m.a[2][2] = farZ / (farZ - nearZ);
+		m.a[2][3] = -1.0f * (farZ * nearZ) / (farZ - nearZ);
+		m.a[3][2] = 1.0f;
+		m.a[3][3] = 0.0f;//reset the default a33(1)
+		return m;
+	}
+
+	static Matrix4 lookAt(const Vec3& from, const Vec3& to, const Vec3& up)
+	{
+		Vec3 forward{ (to - from).normalize() };
+		Vec3 right{ up.Cross(forward).normalize() };
+		Vec3 upNew{ forward.Cross(right).normalize() };
+
+		Matrix4 m;
+		for (int i = 0;i < 3;i++)
+		{
+			m.a[0][i] = right.v[i];
+			m.a[1][i] = upNew.v[i];
+			m.a[2][i] = forward.v[i];
+		}
+		m.a[0][3] = -1 * right.Dot(from);
+		m.a[1][3] = -1 * upNew.Dot(from);
+		m.a[2][3] = -1 * forward.Dot(from);
+		return m;
+	}
 };
 
 // Quaternion: (a, b, c) is the vector part, d is the scalar (w) part.
