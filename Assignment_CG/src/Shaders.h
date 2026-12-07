@@ -21,11 +21,11 @@ public:
 	ID3DBlob* vertexShader{};
 	ID3DBlob* pixelShader{};
 
-	void load() 
+	void load(std::string vertexShaderFile, std::string pixelShaderFile)
 	{
 		ID3DBlob* status;
-		std::string vertexShaderStr = readShader("src/shader/static_vs.txt");
-		std::string pixelShaderStr = readShader("src/shader/static_ps.txt");
+		std::string vertexShaderStr = readShader(vertexShaderFile);
+		std::string pixelShaderStr = readShader(pixelShaderFile);
 
 		HRESULT hr = D3DCompile(vertexShaderStr.c_str(), strlen(vertexShaderStr.c_str()), NULL,
 			NULL, NULL, "VS", "vs_5_0", 0, 0, &vertexShader, &status);
