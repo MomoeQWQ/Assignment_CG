@@ -6,6 +6,8 @@
 #include <numbers>
 #include <string>
 
+//Here's the implementation of Animation Controller with a simple state machine
+
 class TRexController
 {
 public:

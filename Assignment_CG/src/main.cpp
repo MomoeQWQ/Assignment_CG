@@ -111,7 +111,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		textureManager.bind(core, "Models/Textures/Textures1_alb.png");
 		mesh.draw(core);
 
-		//draw static meshes
+		//draw static meshes(version 2,loop of instance from level file)
 		for (auto& [name, worlds] : level.instances) 
 		{
 			StaticMesh* m = level.meshes[name];
