@@ -68,6 +68,9 @@
     <ClInclude Include="src\AnimatedModel.h">
       <Filter>Header</Filter>
     </ClInclude>
+    <ClInclude Include="src\TRexController.h">
+      <Filter>Header</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Text Include="src\shader\static_vs.txt">

@@ -9,7 +9,9 @@
 #include "Camera.h"
 #include "Animation.h"
 #include "AnimatedModel.h"
+#include "TRexController.h"
 #include <numbers>
+#include <string>
 
 struct staticMeshBuffer
 {
@@ -77,9 +79,11 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	AnimatedModel animatedModel;
 	animatedModel.load(&core, "Models/TRex.gem", &textureManager);
 
-	AnimationInstance animInstance;
-	animInstance.animation = &animatedModel.animation;
-	animInstance.t = 0.0f;
+	TRexController trex;
+	trex.anim.animation = &animatedModel.animation;
+	trex.position = Vec3(0, 0, 30);
+
+	bool fWasDown = false;
 
 	while(1)
 	{
@@ -109,14 +113,16 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		core.getCommandList()->SetGraphicsRootConstantBufferView(0, gpuAddress);
 		staticMesh.draw(core,&textureManager);
 
-		animInstance.update("Run", dt);
+		trex.update(dt, camera);
 		psos.bind(&core, "AnimatedModel");
-		animData.W = T;
+		animData.W = trex.getWorld();
 		animData.VP = p * camera.getView();
-		memcpy(animData.bones, animInstance.matrices, sizeof(animData.bones));
+		memcpy(animData.bones, trex.anim.matrices, sizeof(animData.bones));
 		gpuAddress = cb_anim.update(&animData, sizeof(animData), core.swapchain->GetCurrentBackBufferIndex());
 		core.getCommandList()->SetGraphicsRootConstantBufferView(0, gpuAddress);
 		animatedModel.draw(core, &textureManager);
+
+		SetWindowTextA(w.hwnd, ("HP: " + std::to_string(camera.hp) + " T-Rex HP: " + std::to_string(trex.hp)).c_str());
 
 		core.finishFrame();
 
@@ -124,5 +130,12 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		{
 			break;
 		}
+
+		if (w.keys['F'] && !fWasDown)
+		{
+			trex.takeHit(camera.position);
+		}
+
+		fWasDown = w.keys['F'];
 	}
 }

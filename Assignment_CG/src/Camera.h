@@ -13,6 +13,7 @@ public:
 	float pitch = 0.0f;
 	float moveSpeed = 5.0f;
 	float mouseSensitivity = 0.003f;
+	int hp = 100;
 
 	void update(const Window& w, float dt)
 	{

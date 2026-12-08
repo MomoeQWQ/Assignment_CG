@@ -133,7 +133,8 @@ public:
 		if (name == currentAnimation) {
 			t += dt;
 		}
-		else {
+		else 
+		{
 			currentAnimation = name; t = 0;
 		}
 		if (animationFinished() == true) { resetAnimationTime(); }
