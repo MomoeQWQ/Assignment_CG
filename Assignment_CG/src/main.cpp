@@ -10,6 +10,7 @@
 #include "Animation.h"
 #include "AnimatedModel.h"
 #include "TRexController.h"
+#include "Level.h"
 #include <numbers>
 #include <string>
 
@@ -42,8 +43,9 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	Mesh mesh;
 	Plane plane;
 	plane.init(&core, mesh);
-	StaticMesh staticMesh;
-	staticMesh.load(&core, "Models/acacia_003.gem",&textureManager);
+	
+	Level level;
+	level.load(&core, &textureManager, "level.txt");
 
 	Shader shader;
 	shader.load("src/shader/static_vs.txt", "src/shader/static_ps.txt");
@@ -67,10 +69,8 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	Camera camera;
 
 	//set up camera
+	camera.position = level.playerStart;
 	Matrix4 p = Matrix4::perspective(std::numbers::pi_v<float>*45.0f / 180.0f, 800.0f / 600.0f, 0.1f, 1000.0f);
-	Matrix4 v = Matrix4::lookAt(Vec3(11.0f, 5.0f, 11.0f), Vec3(0.0f, 0.0f, 0.0f), Vec3(0.0f, 1.0f, 0.0f));
-	Matrix4 world = Matrix4::scaling(Vec3(0.01f, 0.01f, 0.01f));
-	Matrix4 T = Matrix4::translation(Vec3(5, 0, 0))* Matrix4::scaling(Vec3(0.01f, 0.01f, 0.01f));
 
 	D3D12_GPU_VIRTUAL_ADDRESS gpuAddress{};
 
@@ -79,9 +79,14 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	AnimatedModel animatedModel;
 	animatedModel.load(&core, "Models/TRex.gem", &textureManager);
 
-	TRexController trex;
-	trex.anim.animation = &animatedModel.animation;
-	trex.position = Vec3(0, 0, 30);
+	std::vector<TRexController> trexes;
+	for (auto& spawn : level.trexSpawns) 
+	{
+		TRexController t;
+		t.anim.animation = &animatedModel.animation;
+		t.position = spawn;
+		trexes.push_back(t);
+	}
 
 	bool fWasDown = false;
 
@@ -99,30 +104,42 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		//draw
 		core.beginRenderPass();
 		psos.bind(&core, "StaticModel");
-		
 		data.W = Matrix4();
-
 		data.VP = p * camera.getView();
 		gpuAddress = cb.update(&data, sizeof(data), core.swapchain->GetCurrentBackBufferIndex());
 		core.getCommandList()->SetGraphicsRootConstantBufferView(0, gpuAddress);
 		textureManager.bind(core, "Models/Textures/Textures1_alb.png");
 		mesh.draw(core);
 
-		data.W = world;
-		gpuAddress = cb.update(&data, sizeof(data), core.swapchain->GetCurrentBackBufferIndex());
-		core.getCommandList()->SetGraphicsRootConstantBufferView(0, gpuAddress);
-		staticMesh.draw(core,&textureManager);
-
-		trex.update(dt, camera);
-		psos.bind(&core, "AnimatedModel");
-		animData.W = trex.getWorld();
+		//draw static meshes
+		for (auto& [name, worlds] : level.instances) 
+		{
+			StaticMesh* m = level.meshes[name];
+			for (const Matrix4& world : worlds) 
+			{
+				data.W = world;
+				gpuAddress = cb.update(&data, sizeof(data), core.swapchain->GetCurrentBackBufferIndex());
+				core.getCommandList()->SetGraphicsRootConstantBufferView(0, gpuAddress);
+				m->draw(core, &textureManager);
+			}
+		}
+		
+		int n{ 0 };
+		psos.bind(&core, "AnimatedModel");//all TRexes share one PSO
 		animData.VP = p * camera.getView();
-		memcpy(animData.bones, trex.anim.matrices, sizeof(animData.bones));
-		gpuAddress = cb_anim.update(&animData, sizeof(animData), core.swapchain->GetCurrentBackBufferIndex());
-		core.getCommandList()->SetGraphicsRootConstantBufferView(0, gpuAddress);
-		animatedModel.draw(core, &textureManager);
+		for (auto& t : trexes) 
+		{
+			t.update(dt, camera);
+			animData.W = t.getWorld();
+			memcpy(animData.bones, t.anim.matrices, sizeof(animData.bones));
+			gpuAddress = cb_anim.update(&animData, sizeof(animData), core.swapchain->GetCurrentBackBufferIndex());
+			core.getCommandList()->SetGraphicsRootConstantBufferView(0, gpuAddress);
+			animatedModel.draw(core, &textureManager);
+			if (t.state != TRexController::TRexState::Dead)
+				n++;
+		}
 
-		SetWindowTextA(w.hwnd, ("HP: " + std::to_string(camera.hp) + " T-Rex HP: " + std::to_string(trex.hp)).c_str());
+		SetWindowTextA(w.hwnd, ("HP: " + std::to_string(camera.hp) + " T-Rex num: " + std::to_string(n) + " / " + std::to_string(trexes.size())).c_str());
 
 		core.finishFrame();
 
@@ -133,7 +150,11 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 		if (w.keys['F'] && !fWasDown)
 		{
-			trex.takeHit(camera.position);
+			for (auto& t : trexes)
+			{ 
+				t.takeHit(camera.position); 
+			}
+			
 		}
 
 		fWasDown = w.keys['F'];

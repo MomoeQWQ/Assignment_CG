@@ -1,0 +1,7 @@
+# type    model                   x     y   z    rotY  scale
+static    Models/acacia_003.gem   5     0   3    0     0.01
+static    Models/acacia_003.gem   -8    0   6    45    0.01
+static    Models/acacia_003.gem   12    0   -4   90    0.012
+trex      Models/TRex.gem         0     0   30   0     0.01
+trex      Models/TRex.gem         -20   0   40   0     0.01
+player    0 2 -10

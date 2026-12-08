@@ -71,6 +71,9 @@
     <ClInclude Include="src\TRexController.h">
       <Filter>Header</Filter>
     </ClInclude>
+    <ClInclude Include="src\Level.h">
+      <Filter>Header</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Text Include="src\shader\static_vs.txt">
@@ -80,6 +83,9 @@
       <Filter>Resources</Filter>
     </Text>
     <Text Include="src\shader\animated_vs.txt">
+      <Filter>Resources</Filter>
+    </Text>
+    <Text Include="Models\level.txt">
       <Filter>Resources</Filter>
     </Text>
   </ItemGroup>

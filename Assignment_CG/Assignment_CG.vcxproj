@@ -146,6 +146,7 @@
     <ClInclude Include="src\Core.h" />
     <ClInclude Include="src\GEMLoader.h" />
     <ClInclude Include="src\GEMMath.h" />
+    <ClInclude Include="src\Level.h" />
     <ClInclude Include="src\Mesh.h" />
     <ClInclude Include="src\PSOManager.h" />
     <ClInclude Include="src\Shaders.h" />
@@ -156,6 +157,7 @@
     <ClInclude Include="src\Window.h" />
   </ItemGroup>
   <ItemGroup>
+    <Text Include="Models\level.txt" />
     <Text Include="src\shader\animated_vs.txt" />
     <Text Include="src\shader\static_ps.txt" />
     <Text Include="src\shader\static_vs.txt" />
