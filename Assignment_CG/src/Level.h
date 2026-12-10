@@ -8,13 +8,53 @@
 #include "Core.h"
 #include "Texture.h"
 
+struct InstanceBuffer
+{
+	ID3D12Resource* buffer;
+	D3D12_VERTEX_BUFFER_VIEW view;
+	unsigned int count;
+};
+
 class Level 
 {
 public:
 	std::map<std::string, StaticMesh*> meshes;
 	std::map<std::string, std::vector<Matrix4>> instances;
+	std::map<std::string, InstanceBuffer> instanceBuffers;
 	std::vector<Vec3> trexSpawns;
 	Vec3 playerStart;
+
+	void createInstanceBuffers(Core* core) 
+	{
+		for (auto& [name, worlds] : instances)
+		{
+			HRESULT hr;
+			D3D12_HEAP_PROPERTIES heapprops{};
+			heapprops.Type = D3D12_HEAP_TYPE_DEFAULT;
+			heapprops.CreationNodeMask = 1;
+			heapprops.VisibleNodeMask = 1;
+
+			D3D12_RESOURCE_DESC vbDesc = {};
+			vbDesc.Width = worlds.size() * sizeof(Matrix4);
+			vbDesc.Height = 1;
+			vbDesc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
+			vbDesc.DepthOrArraySize = 1;
+			vbDesc.MipLevels = 1;
+			vbDesc.SampleDesc.Count = 1;
+			vbDesc.SampleDesc.Quality = 0;
+			vbDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+
+			InstanceBuffer ib{};
+			core->device->CreateCommittedResource(&heapprops, D3D12_HEAP_FLAG_NONE, &vbDesc, D3D12_RESOURCE_STATE_COMMON, NULL, IID_PPV_ARGS(&ib.buffer));
+			core->uploadResource(ib.buffer, worlds.data(), worlds.size() * sizeof(Matrix4), D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER);
+		
+			ib.view.BufferLocation = ib.buffer->GetGPUVirtualAddress();
+			ib.view.StrideInBytes = sizeof(Matrix4);
+			ib.view.SizeInBytes = worlds.size() * sizeof(Matrix4);
+			ib.count = (unsigned int)worlds.size();
+			instanceBuffers[name] = ib;
+		}
+	}
 
 	void load(Core* core, TextureManager* tm, const std::string& filename) 
 	{
@@ -61,5 +101,6 @@ public:
 				playerStart = Vec3(x, y, z);
 			}
 		}
+		createInstanceBuffers(core);
 	}
 };

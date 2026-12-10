@@ -47,15 +47,17 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	Level level;
 	level.load(&core, &textureManager, "level.txt");
 
+	//Shader and PSO
 	Shader shader;
-	shader.load("src/shader/static_vs.txt", "src/shader/static_ps.txt");
-
 	PSOManager psos;
+	shader.load("src/shader/static_vs.txt", "src/shader/static_ps.txt");
 	psos.createPSO(&core, "StaticModel", shader.vertexShader, shader.pixelShader, mesh.inputLayoutDesc);
-
+	shader.load("src/shader/static_instanced_vs.txt", "src/shader/static_ps.txt");
+	psos.createPSO(&core, "StaticInstanced", shader.vertexShader, shader.pixelShader, getInstancedLayout());
 	shader.load("src/shader/animated_vs.txt", "src/shader/static_ps.txt");
 	psos.createPSO(&core, "AnimatedModel", shader.vertexShader, shader.pixelShader, getAnimatedLayout());
 
+	//Constant Buffer
 	ConstantBuffer cb;
 	cb.init(&core, sizeof(staticMeshBuffer), 2);
 
@@ -74,7 +76,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 	D3D12_GPU_VIRTUAL_ADDRESS gpuAddress{};
 
-	textureManager.load(&core, "Models/Textures/Textures1_alb.png");
+	textureManager.load(&core, "Models/Textures/ground_alb.png");
 
 	AnimatedModel animatedModel;
 	animatedModel.load(&core, "Models/TRex.gem", &textureManager);
@@ -108,21 +110,27 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		data.VP = p * camera.getView();
 		gpuAddress = cb.update(&data, sizeof(data), core.swapchain->GetCurrentBackBufferIndex());
 		core.getCommandList()->SetGraphicsRootConstantBufferView(0, gpuAddress);
-		textureManager.bind(core, "Models/Textures/Textures1_alb.png");
+		textureManager.bind(core, "Models/Textures/ground_alb.png");
 		mesh.draw(core);
 
-		//draw static meshes(version 2,loop of instance from level file)
-		for (auto& [name, worlds] : level.instances) 
+		//draw static meshes(version 3,instanced mode)
+		psos.bind(&core, "StaticInstanced");
+		for (auto& [name, ib] : level.instanceBuffers) 
 		{
-			StaticMesh* m = level.meshes[name];
-			for (const Matrix4& world : worlds) 
-			{
-				data.W = world;
-				gpuAddress = cb.update(&data, sizeof(data), core.swapchain->GetCurrentBackBufferIndex());
-				core.getCommandList()->SetGraphicsRootConstantBufferView(0, gpuAddress);
-				m->draw(core, &textureManager);
-			}
+			level.meshes[name]->drawInstanced(core, ib.view, ib.count, &textureManager);
 		}
+
+		//for (auto& [name, worlds] : level.instances) 
+		//{
+		//	StaticMesh* m = level.meshes[name];
+		//	for (const Matrix4& world : worlds) 
+		//	{
+		//		data.W = world;
+		//		gpuAddress = cb.update(&data, sizeof(data), core.swapchain->GetCurrentBackBufferIndex());
+		//		core.getCommandList()->SetGraphicsRootConstantBufferView(0, gpuAddress);
+		//		m->draw(core, &textureManager);
+		//	}
+		//}
 		
 		int n{ 0 };
 		psos.bind(&core, "AnimatedModel");//all TRexes share one PSO

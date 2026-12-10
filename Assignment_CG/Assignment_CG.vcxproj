@@ -159,6 +159,7 @@
   <ItemGroup>
     <Text Include="Models\level.txt" />
     <Text Include="src\shader\animated_vs.txt" />
+    <Text Include="src\shader\static_instanced_vs.txt" />
     <Text Include="src\shader\static_ps.txt" />
     <Text Include="src\shader\static_vs.txt" />
   </ItemGroup>

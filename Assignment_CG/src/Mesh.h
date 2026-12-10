@@ -60,6 +60,27 @@ inline const D3D12_INPUT_LAYOUT_DESC& getAnimatedLayout() {
 	return desc;
 }
 
+inline const D3D12_INPUT_LAYOUT_DESC& getInstancedLayout() 
+{
+	static const D3D12_INPUT_ELEMENT_DESC inputLayoutStatic[] = {
+	{ "POSITION" , 0, DXGI_FORMAT_R32G32B32_FLOAT , 0, D3D12_APPEND_ALIGNED_ELEMENT ,
+	D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA , 0 },
+	{ "NORMAL" , 0, DXGI_FORMAT_R32G32B32_FLOAT , 0, D3D12_APPEND_ALIGNED_ELEMENT ,
+	D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA , 0 },
+	{ "TANGENT" , 0, DXGI_FORMAT_R32G32B32A32_FLOAT , 0,
+	D3D12_APPEND_ALIGNED_ELEMENT , D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA , 0 },
+	{ "TEXCOORD" , 0, DXGI_FORMAT_R32G32_FLOAT , 0, D3D12_APPEND_ALIGNED_ELEMENT ,
+	D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA , 0 },
+	{ "WORLD", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, 0, D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA, 1 },
+	{ "WORLD" , 1, DXGI_FORMAT_R32G32B32A32_FLOAT , 1, 16, D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA , 1 },
+	{ "WORLD" , 2, DXGI_FORMAT_R32G32B32A32_FLOAT , 1, 32, D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA , 1 },
+	{ "WORLD" , 3, DXGI_FORMAT_R32G32B32A32_FLOAT , 1, 48, D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA , 1 },
+	};
+	static const D3D12_INPUT_LAYOUT_DESC desc = { inputLayoutStatic, 8 };
+	return desc;
+}
+
+
 inline STATIC_VERTEX addVertex(Vec3 p, Vec3 n, float tu, float tv)
 {
 	STATIC_VERTEX v;
@@ -142,12 +163,21 @@ public:
 		inputLayoutDesc = getAnimatedLayout();
 	}
 
-	void draw(Core& core)
+	void draw(Core& core) const
 	{
 		core.getCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		core.getCommandList()->IASetVertexBuffers(0, 1, &vbView);
 		core.getCommandList()->IASetIndexBuffer(&ibView);
 		core.getCommandList()->DrawIndexedInstanced(numMeshIndices, 1, 0, 0, 0);
+	}
+
+	void drawInstanced(Core& core, const D3D12_VERTEX_BUFFER_VIEW& instanceView, unsigned int count) const 
+	{
+		D3D12_VERTEX_BUFFER_VIEW views[2] = { vbView, instanceView };
+		core.getCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		core.getCommandList()->IASetVertexBuffers(0, 2, views);
+		core.getCommandList()->IASetIndexBuffer(&ibView);
+		core.getCommandList()->DrawIndexedInstanced(numMeshIndices, count, 0, 0, 0);
 	}
 };
 
@@ -206,4 +236,12 @@ public:
 		}
 	}
 	
+	void drawInstanced(Core& core, const D3D12_VERTEX_BUFFER_VIEW& instanceView, unsigned int count, TextureManager* textures) 
+	{
+		for (int i = 0; i < meshes.size(); i++)
+		{
+			textures->bind(core, textureFilenames[i]);
+			meshes[i]->drawInstanced(core, instanceView, count);
+		}
+	}
 };

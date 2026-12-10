@@ -88,5 +88,8 @@
     <Text Include="Models\level.txt">
       <Filter>Resources</Filter>
     </Text>
+    <Text Include="src\shader\static_instanced_vs.txt">
+      <Filter>Resources</Filter>
+    </Text>
   </ItemGroup>
 </Project>
