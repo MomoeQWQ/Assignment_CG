@@ -157,7 +157,7 @@
     <ClInclude Include="src\Window.h" />
   </ItemGroup>
   <ItemGroup>
-    <Text Include="Models\level.txt" />
+    <Text Include="level.txt" />
     <Text Include="src\shader\animated_vs.txt" />
     <Text Include="src\shader\static_instanced_vs.txt" />
     <Text Include="src\shader\static_ps.txt" />

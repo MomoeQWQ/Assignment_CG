@@ -85,10 +85,10 @@
     <Text Include="src\shader\animated_vs.txt">
       <Filter>Resources</Filter>
     </Text>
-    <Text Include="Models\level.txt">
+    <Text Include="src\shader\static_instanced_vs.txt">
       <Filter>Resources</Filter>
     </Text>
-    <Text Include="src\shader\static_instanced_vs.txt">
+    <Text Include="level.txt">
       <Filter>Resources</Filter>
     </Text>
   </ItemGroup>

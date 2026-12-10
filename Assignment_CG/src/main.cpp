@@ -91,6 +91,11 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	}
 
 	bool fWasDown = false;
+	bool iWasDown = false;
+	bool useInstancing = true;
+
+	int frameCount{};
+	float fpsTimer{}, dt{}, fps{};
 
 	while(1)
 	{
@@ -100,7 +105,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		cb_anim.reset();
 		
 		//refresh dt
-		float dt = timer.dt();
+		dt = timer.dt();
 		camera.update(w, dt);
 
 		//draw
@@ -113,25 +118,31 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		textureManager.bind(core, "Models/Textures/ground_alb.png");
 		mesh.draw(core);
 
-		//draw static meshes(version 3,instanced mode)
-		psos.bind(&core, "StaticInstanced");
-		for (auto& [name, ib] : level.instanceBuffers) 
+		//draw static meshes(version 4,optional instancing)
+		if(useInstancing)
 		{
-			level.meshes[name]->drawInstanced(core, ib.view, ib.count, &textureManager);
+			psos.bind(&core, "StaticInstanced");
+			for (auto& [name, ib] : level.instanceBuffers)
+			{
+				level.meshes[name]->drawInstanced(core, ib.view, ib.count, &textureManager);
+			}
 		}
-
-		//for (auto& [name, worlds] : level.instances) 
-		//{
-		//	StaticMesh* m = level.meshes[name];
-		//	for (const Matrix4& world : worlds) 
-		//	{
-		//		data.W = world;
-		//		gpuAddress = cb.update(&data, sizeof(data), core.swapchain->GetCurrentBackBufferIndex());
-		//		core.getCommandList()->SetGraphicsRootConstantBufferView(0, gpuAddress);
-		//		m->draw(core, &textureManager);
-		//	}
-		//}
+		else 
+		{
+			for (auto& [name, worlds] : level.instances)
+			{
+				StaticMesh* m = level.meshes[name];
+				for (const Matrix4& world : worlds)
+				{
+					data.W = world;
+					gpuAddress = cb.update(&data, sizeof(data), core.swapchain->GetCurrentBackBufferIndex());
+					core.getCommandList()->SetGraphicsRootConstantBufferView(0, gpuAddress);
+					m->draw(core, &textureManager);
+				}
+			}
+		}
 		
+		//draw TRex(animated)
 		int n{ 0 };
 		psos.bind(&core, "AnimatedModel");//all TRexes share one PSO
 		animData.VP = p * camera.getView();
@@ -147,7 +158,16 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 				n++;
 		}
 
-		SetWindowTextA(w.hwnd, ("HP: " + std::to_string(camera.hp) + " T-Rex num: " + std::to_string(n) + " / " + std::to_string(trexes.size())).c_str());
+		frameCount++;
+		fpsTimer += dt;
+		if(fpsTimer >= 0.5f)
+		{
+			fps = frameCount / fpsTimer;
+			fpsTimer = 0.0f;
+			frameCount = 0;
+		}
+		SetWindowTextA(w.hwnd, ("HP: " + std::to_string(camera.hp) + " T-Rex num: " + std::to_string(n) + " / " + std::to_string(trexes.size()) 
+			+ " Instance mode: " + (useInstancing?"On":"Off") + " FPS: " + std::to_string(fps)).c_str());
 
 		core.finishFrame();
 
@@ -162,9 +182,14 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 			{ 
 				t.takeHit(camera.position); 
 			}
-			
+		}
+
+		if (w.keys['I'] && !iWasDown)
+		{
+			useInstancing = !useInstancing;
 		}
 
 		fWasDown = w.keys['F'];
+		iWasDown = w.keys['I'];
 	}
 }

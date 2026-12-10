@@ -8,7 +8,7 @@ public:
 	ID3D12Resource* constantBuffer;
 	unsigned char* buffer;
 	unsigned int cbSizeInBytes;
-	static constexpr int maxDraws = 64;
+	static constexpr int maxDraws = 8192;
 	int drawIndex = 0;
 
 	void init(Core* core, unsigned int sizeInBytes, int frames) 

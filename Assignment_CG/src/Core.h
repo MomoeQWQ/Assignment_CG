@@ -433,7 +433,7 @@ public:
 			D3D12_RESOURCE_STATE_PRESENT, getCommandList());
 		runCommandList();
 		graphicsQueueFence[frameIndex].signal(graphicsQueue);
-		swapchain->Present(1, 0);
+		swapchain->Present(0, 0);
 	}
 
 	int frameIndex()

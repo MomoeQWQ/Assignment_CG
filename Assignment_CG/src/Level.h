@@ -4,6 +4,7 @@
 #include <fstream>
 #include <sstream>
 #include <numbers>
+#include <random>
 #include "Mesh.h"
 #include "Core.h"
 #include "Texture.h"
@@ -56,6 +57,17 @@ public:
 		}
 	}
 
+	void ensureLoaded(Core* core, TextureManager* tm, const std::string& model)
+	{
+		if (meshes.find(model) == meshes.end())
+		{
+			auto meshptr = new StaticMesh;
+			meshptr->load(core, model, tm);
+			meshes[model] = meshptr;
+		}
+	}
+	
+
 	void load(Core* core, TextureManager* tm, const std::string& filename) 
 	{
 		std::ifstream file(filename);
@@ -70,17 +82,13 @@ public:
 			std::string type;
 			std::string model;
 			float x, y, z, rot, s;
+			float count, radius, minScale, maxScale;
 			ss >> type;
 
 			if (type == "static")
 			{
 				ss >> model >> x >> y >> z >> rot >> s;
-				if (meshes.find(model) == meshes.end())
-				{
-					auto meshptr = new StaticMesh;
-					meshptr->load(core, model, tm);
-					meshes[model] = meshptr;
-				}
+				ensureLoaded(core, tm, model);
 
 				//World
 				Matrix4 S = Matrix4::scaling(Vec3(s, s, s));
@@ -99,6 +107,27 @@ public:
 			{
 				ss >> x >> y >> z;
 				playerStart = Vec3(x, y, z);
+			}
+			else if (type == "forest") 
+			{
+				ss >> model >> count >> radius >> minScale >> maxScale;
+				ensureLoaded(core, tm, model);
+				std::mt19937 rng(42);
+				std::uniform_real_distribution<float> posDist(-radius, radius);
+				std::uniform_real_distribution<float> rotDist(0.0f, 360.0f);
+				std::uniform_real_distribution<float> scaleDist(minScale, maxScale);
+				for (int i = 0;i < count;i++) 
+				{
+					float x = posDist(rng);
+					float z = posDist(rng);
+					float rot = rotDist(rng);
+					float s = scaleDist(rng);
+					Matrix4 S = Matrix4::scaling(Vec3(s, s, s));
+					Matrix4 R = Matrix4::rotateY(rot * std::numbers::pi_v<float> / 180.0f);
+					Matrix4 T = Matrix4::translation(Vec3(x, 0, z));
+					Matrix4 world = T * R * S;
+					instances[model].push_back(world);
+				}
 			}
 		}
 		createInstanceBuffers(core);
