@@ -80,7 +80,8 @@ class TextureManager
 public:
 	std::map<std::string, Texture*> textures;
 
-	void load(Core* core, std::string filename) 
+	//updated when implementing normal map: NM cannot use SRGB
+	void load(Core* core, std::string filename, DXGI_FORMAT format = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB)
 	{
 		if (textures.find(filename) != textures.end())
 		{
@@ -89,6 +90,7 @@ public:
 		else 
 		{
 			auto tex = new Texture();
+			tex->format = format;
 			tex->load(core, filename);
 			textures.insert({ filename, tex });
 		}

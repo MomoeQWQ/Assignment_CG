@@ -74,6 +74,9 @@
     <ClInclude Include="src\Level.h">
       <Filter>Header</Filter>
     </ClInclude>
+    <ClInclude Include="src\Collision.h">
+      <Filter>Header</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Text Include="src\shader\static_vs.txt">
@@ -95,6 +98,12 @@
       <Filter>Resources</Filter>
     </Text>
     <Text Include="src\shader\grass_vs.txt">
+      <Filter>Resources</Filter>
+    </Text>
+    <Text Include="src\shader\ground_ps.txt">
+      <Filter>Resources</Filter>
+    </Text>
+    <Text Include="src\shader\sky_ps.txt">
       <Filter>Resources</Filter>
     </Text>
   </ItemGroup>

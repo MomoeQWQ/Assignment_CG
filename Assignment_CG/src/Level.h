@@ -5,9 +5,11 @@
 #include <sstream>
 #include <numbers>
 #include <random>
+#include <algorithm>
 #include "Mesh.h"
 #include "Core.h"
 #include "Texture.h"
+#include "Collision.h"
 
 struct InstanceBuffer
 {
@@ -26,6 +28,7 @@ public:
 	std::vector<Matrix4> grassWorlds;
 	Vec3 playerStart;
 	InstanceBuffer grassBuffer;
+	std::vector<AABB> colliders;
 
 	InstanceBuffer makeInstanceBuffer(Core* core, const std::vector<Matrix4>& worlds) 
 	{
@@ -78,6 +81,26 @@ public:
 		}
 	}
 	
+	void createColliders() 
+	{
+		for (auto& [name, worlds] : instances) 
+		{
+			const AABB& b = meshes[name]->trunkBox;
+			for (const Matrix4& world : worlds) 
+			{
+				AABB box;
+				box.expand(world.mulPoint(Vec3(b.min.x, b.min.y, b.min.z)));
+				box.expand(world.mulPoint(Vec3(b.max.x, b.min.y, b.min.z)));
+				box.expand(world.mulPoint(Vec3(b.min.x, b.max.y, b.min.z)));
+				box.expand(world.mulPoint(Vec3(b.max.x, b.max.y, b.min.z)));
+				box.expand(world.mulPoint(Vec3(b.min.x, b.min.y, b.max.z)));
+				box.expand(world.mulPoint(Vec3(b.max.x, b.min.y, b.max.z)));
+				box.expand(world.mulPoint(Vec3(b.min.x, b.max.y, b.max.z)));
+				box.expand(world.mulPoint(Vec3(b.max.x, b.max.y, b.max.z)));
+				colliders.push_back(box);
+			}
+		}
+	}
 
 	void load(Core* core, TextureManager* tm, const std::string& filename) 
 	{
@@ -162,5 +185,53 @@ public:
 			}
 		}
 		createInstanceBuffers(core);
+		createColliders();
+	}
+
+	AABB playerBox(const Vec3& pos) 
+	{
+		AABB temp;
+		temp.min = Vec3(pos.x - 0.4f, pos.y - 2.0f, pos.z - 0.4f);
+		temp.max = Vec3(pos.x + 0.4f, pos.y, pos.z + 0.4f);
+		return temp;
+	}
+
+	void collide(Vec3& pos) 
+	{
+		AABB player = playerBox(pos);
+		for (const AABB& c : colliders) 
+		{
+			if (!player.intersects(c)) 
+			{
+				continue;
+			}
+			float overlapX = std::min(player.max.x, c.max.x) - std::max(player.min.x, c.min.x);
+			float overlapZ = std::min(player.max.z, c.max.z) - std::max(player.min.z, c.min.z);
+			float centerX = (c.min.x + c.max.x) * 0.5f;
+			float centerZ = (c.min.z + c.max.z) * 0.5f;
+			if (overlapX < overlapZ) 
+			{
+				if (pos.x < centerX) 
+				{
+					pos.x -= overlapX;
+				}
+				else 
+				{
+					pos.x += overlapX;
+				}
+			}
+			else 
+			{
+				if (pos.z < centerZ)
+				{
+					pos.z -= overlapZ;
+				}
+				else
+				{
+					pos.z += overlapZ;
+				}
+			}
+			player = playerBox(pos);
+		}
 	}
 };

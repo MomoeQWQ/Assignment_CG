@@ -3,7 +3,9 @@
 #include "Core.h"
 #include "GEMLoader.h"
 #include "Texture.h"
+#include "Collision.h"
 #include <d3d12.h>
+#include <numbers>
 
 struct STATIC_VERTEX
 {
@@ -86,7 +88,7 @@ inline STATIC_VERTEX addVertex(Vec3 p, Vec3 n, float tu, float tv)
 	STATIC_VERTEX v;
 	v.pos = p;
 	v.normal = n;
-	v.tangent = Vec4(0, 0, 0, 1.0f); // For now
+	v.tangent = Vec4(1.0f, 0, 0, -1.0f); // w = -1 because cross(N,T) = (0,0,-1)
 	v.tu = tu;
 	v.tv = tv;
 	return v;
@@ -203,12 +205,14 @@ class StaticMesh
 public:
 	std::vector<Mesh*> meshes;
 	std::vector<std::string> textureFilenames;
+	AABB trunkBox;
 
 	void load(Core* core, std::string filename, TextureManager* textures)
 	{
 		GEMLoader::GEMModelLoader loader;
 		std::vector <GEMLoader::GEMMesh> gemmeshes;
 		loader.load(filename, gemmeshes);
+		AABB full;
 		for (int i = 0; i < gemmeshes.size(); i++) {
 			Mesh* mesh = new Mesh();
 			std::vector <STATIC_VERTEX > vertices;
@@ -216,6 +220,7 @@ public:
 			{
 				STATIC_VERTEX v;
 				memcpy(&v, &gemmeshes[i].verticesStatic[j], sizeof(STATIC_VERTEX));
+				full.expand(v.pos);
 				vertices.push_back(v);
 			}
 			mesh -> init(core, vertices, gemmeshes[i].indices);
@@ -224,6 +229,19 @@ public:
 			std::string str = gemmeshes[i].material.find("albedo").getValue();
 			textureFilenames.push_back(str);
 			textures->load(core, str);
+		}
+		//limit the box height to be more practical
+		float limit = full.min.y + (full.max.y - full.min.y) * 0.3f;
+		for (int i = 0; i < gemmeshes.size(); i++) {
+			for (int j = 0; j < gemmeshes[i].verticesStatic.size(); j++) 
+			{
+				STATIC_VERTEX v;
+				memcpy(&v, &gemmeshes[i].verticesStatic[j], sizeof(STATIC_VERTEX));
+				if (v.pos.y < limit) 
+				{
+					trunkBox.expand(v.pos);
+				}
+			}
 		}
 	}
 
@@ -265,6 +283,47 @@ public:
 		indices.push_back(1); indices.push_back(2); indices.push_back(3);
 		indices.push_back(6); indices.push_back(5); indices.push_back(4);
 		indices.push_back(5); indices.push_back(6); indices.push_back(7);
+		mesh.init(core, vertices, indices);
+	}
+};
+
+class Sphere
+{
+public:
+	void init(Core* core, Mesh& mesh, int rings, int segments, float radius) 
+	{
+		std::vector <STATIC_VERTEX > vertices;
+		for (int lat = 0; lat <= rings; lat++) {
+			float theta = lat * std::numbers::pi_v<float> / rings;
+			float sinTheta = sinf(theta);
+			float cosTheta = cosf(theta);
+			for (int lon = 0; lon <= segments; lon++) {
+				float phi = lon * 2.0f * std::numbers::pi_v<float> / segments;
+				float sinPhi = sinf(phi);
+				float cosPhi = cosf(phi);
+				Vec3 position(radius * sinTheta * cosPhi, radius * cosTheta,
+					radius * sinTheta * sinPhi);
+				Vec3 normal = position.normalize();
+				float tu = 1.0f - (float)lon / segments;
+				float tv = (float)lat / rings;
+				vertices.push_back(addVertex(position, normal, tu, tv));
+			}
+		}
+		std::vector <unsigned int > indices;
+		for (int lat = 0; lat < rings; lat++)
+		{
+			for (int lon = 0; lon < segments; lon++)
+			{
+				int current = lat * (segments + 1) + lon;
+				int next = current + segments + 1;
+				indices.push_back(current);
+				indices.push_back(next);
+				indices.push_back(current + 1);
+				indices.push_back(current + 1);
+				indices.push_back(next);
+				indices.push_back(next + 1);
+			}
+		}
 		mesh.init(core, vertices, indices);
 	}
 };

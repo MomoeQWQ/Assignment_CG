@@ -60,6 +60,10 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	Level level;
 	level.load(&core, &textureManager, "level.txt");
 
+	Mesh skyMesh;
+	Sphere sphere;
+	sphere.init(&core, skyMesh, 16, 32, 500.0f);
+
 	//Shader and PSO
 	Shader shader;
 	PSOManager psos;
@@ -71,6 +75,10 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	psos.createPSO(&core, "AnimatedModel", shader.vertexShader, shader.pixelShader, getAnimatedLayout());
 	shader.load("src/shader/grass_vs.txt", "src/shader/grass_ps.txt");
 	psos.createPSO(&core, "Grass", shader.vertexShader, shader.pixelShader, getInstancedLayout());
+	shader.load("src/shader/static_vs.txt", "src/shader/ground_ps.txt");
+	psos.createPSO(&core, "Ground", shader.vertexShader, shader.pixelShader, mesh.inputLayoutDesc);
+	shader.load("src/shader/static_vs.txt", "src/shader/sky_ps.txt");
+	psos.createPSO(&core, "Sky", shader.vertexShader, shader.pixelShader, mesh.inputLayoutDesc);
 
 	//Constant Buffer
 	ConstantBuffer cb;
@@ -93,7 +101,9 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	D3D12_GPU_VIRTUAL_ADDRESS gpuAddress{};
 
 	textureManager.load(&core, "Models/Textures/ground_alb.png");
+	textureManager.load(&core, "Models/Textures/ground_nh.png", DXGI_FORMAT_R8G8B8A8_UNORM);
 	textureManager.load(&core, "Models/Textures/grass_alb.png");
+	textureManager.load(&core, "Models/Textures/sky.jpg");
 
 	AnimatedModel animatedModel;
 	animatedModel.load(&core, "Models/TRex.gem", &textureManager);
@@ -109,7 +119,9 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 	bool fWasDown = false;
 	bool iWasDown = false;
+	bool nWasDown = false;
 	bool useInstancing = true;
+	bool useNormalMap = true;
 
 	int frameCount{};
 	float fpsTimer{}, dt{}, fps{};
@@ -126,10 +138,16 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		dt = timer.dt();
 		totalTime += dt;
 		camera.update(w, dt);
+		level.collide(camera.position);
 
 		//draw ground
 		core.beginRenderPass();
-		psos.bind(&core, "StaticModel");
+		if(useNormalMap)
+		{
+			psos.bind(&core, "Ground");
+		}
+		else{ psos.bind(&core, "StaticModel"); }
+		
 		data.W = Matrix4();
 		data.VP = p * camera.getView();
 		gpuAddress = cb.update(&data, sizeof(data), core.swapchain->GetCurrentBackBufferIndex());
@@ -148,6 +166,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		}
 		else 
 		{
+			psos.bind(&core, "StaticModel");
 			for (auto& [name, worlds] : level.instances)
 			{
 				StaticMesh* m = level.meshes[name];
@@ -186,6 +205,15 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 				n++;
 		}
 
+		//draw sky
+		psos.bind(&core, "Sky");
+		data.W = Matrix4::translation(camera.position);
+		data.VP = p * camera.getView();
+		gpuAddress = cb.update(&data, sizeof(data), core.swapchain->GetCurrentBackBufferIndex());
+		core.getCommandList()->SetGraphicsRootConstantBufferView(0, gpuAddress);
+		textureManager.bind(core, "Models/Textures/sky.jpg");
+		skyMesh.draw(core);
+
 		frameCount++;
 		fpsTimer += dt;
 		if(fpsTimer >= 0.5f)
@@ -217,7 +245,13 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 			useInstancing = !useInstancing;
 		}
 
+		if (w.keys['N'] && !nWasDown)
+		{
+			useNormalMap = !useNormalMap;
+		}
+
 		fWasDown = w.keys['F'];
 		iWasDown = w.keys['I'];
+		nWasDown = w.keys['N'];
 	}
 }
