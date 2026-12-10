@@ -91,5 +91,11 @@
     <Text Include="level.txt">
       <Filter>Resources</Filter>
     </Text>
+    <Text Include="src\shader\grass_ps.txt">
+      <Filter>Resources</Filter>
+    </Text>
+    <Text Include="src\shader\grass_vs.txt">
+      <Filter>Resources</Filter>
+    </Text>
   </ItemGroup>
 </Project>

@@ -27,6 +27,14 @@ struct animatedMeshBuffer
 	Matrix4 bones[256];
 };
 
+struct grassBuffer 
+{
+	Matrix4 W;
+	Matrix4 VP;
+	float time;
+	float pad[3];
+};
+
 //main loop
 int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	PSTR lpCmdLine, int nCmdShow) 
@@ -40,9 +48,14 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 	TextureManager textureManager;
 
+	//Meshes
 	Mesh mesh;
 	Plane plane;
 	plane.init(&core, mesh);
+
+	Mesh grassMesh;
+	GrassQuad grass;
+	grass.init(&core, grassMesh);
 	
 	Level level;
 	level.load(&core, &textureManager, "level.txt");
@@ -56,6 +69,8 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	psos.createPSO(&core, "StaticInstanced", shader.vertexShader, shader.pixelShader, getInstancedLayout());
 	shader.load("src/shader/animated_vs.txt", "src/shader/static_ps.txt");
 	psos.createPSO(&core, "AnimatedModel", shader.vertexShader, shader.pixelShader, getAnimatedLayout());
+	shader.load("src/shader/grass_vs.txt", "src/shader/grass_ps.txt");
+	psos.createPSO(&core, "Grass", shader.vertexShader, shader.pixelShader, getInstancedLayout());
 
 	//Constant Buffer
 	ConstantBuffer cb;
@@ -66,6 +81,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 	staticMeshBuffer data;
 	animatedMeshBuffer animData;
+	grassBuffer grassData;
 
 	Timer timer;
 	Camera camera;
@@ -77,6 +93,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	D3D12_GPU_VIRTUAL_ADDRESS gpuAddress{};
 
 	textureManager.load(&core, "Models/Textures/ground_alb.png");
+	textureManager.load(&core, "Models/Textures/grass_alb.png");
 
 	AnimatedModel animatedModel;
 	animatedModel.load(&core, "Models/TRex.gem", &textureManager);
@@ -96,6 +113,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 	int frameCount{};
 	float fpsTimer{}, dt{}, fps{};
+	float totalTime{};
 
 	while(1)
 	{
@@ -106,9 +124,10 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		
 		//refresh dt
 		dt = timer.dt();
+		totalTime += dt;
 		camera.update(w, dt);
 
-		//draw
+		//draw ground
 		core.beginRenderPass();
 		psos.bind(&core, "StaticModel");
 		data.W = Matrix4();
@@ -118,7 +137,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		textureManager.bind(core, "Models/Textures/ground_alb.png");
 		mesh.draw(core);
 
-		//draw static meshes(version 4,optional instancing)
+		//draw static meshes(version 4,optional instancing trees)
 		if(useInstancing)
 		{
 			psos.bind(&core, "StaticInstanced");
@@ -142,6 +161,15 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 			}
 		}
 		
+		//draw grass
+		grassData.VP = p * camera.getView();
+		grassData.time = totalTime;
+		gpuAddress = cb.update(&grassData, sizeof(grassData), core.swapchain->GetCurrentBackBufferIndex());
+		core.getCommandList()->SetGraphicsRootConstantBufferView(0, gpuAddress);
+		psos.bind(&core, "Grass");
+		textureManager.bind(core, "Models/Textures/grass_alb.png");
+		grassMesh.drawInstanced(core, level.grassBuffer.view, level.grassBuffer.count);
+
 		//draw TRex(animated)
 		int n{ 0 };
 		psos.bind(&core, "AnimatedModel");//all TRexes share one PSO

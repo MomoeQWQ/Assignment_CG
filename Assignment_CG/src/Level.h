@@ -23,37 +23,48 @@ public:
 	std::map<std::string, std::vector<Matrix4>> instances;
 	std::map<std::string, InstanceBuffer> instanceBuffers;
 	std::vector<Vec3> trexSpawns;
+	std::vector<Matrix4> grassWorlds;
 	Vec3 playerStart;
+	InstanceBuffer grassBuffer;
+
+	InstanceBuffer makeInstanceBuffer(Core* core, const std::vector<Matrix4>& worlds) 
+	{
+		HRESULT hr;
+		D3D12_HEAP_PROPERTIES heapprops{};
+		heapprops.Type = D3D12_HEAP_TYPE_DEFAULT;
+		heapprops.CreationNodeMask = 1;
+		heapprops.VisibleNodeMask = 1;
+
+		D3D12_RESOURCE_DESC vbDesc = {};
+		vbDesc.Width = worlds.size() * sizeof(Matrix4);
+		vbDesc.Height = 1;
+		vbDesc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
+		vbDesc.DepthOrArraySize = 1;
+		vbDesc.MipLevels = 1;
+		vbDesc.SampleDesc.Count = 1;
+		vbDesc.SampleDesc.Quality = 0;
+		vbDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+
+		InstanceBuffer ib{};
+		core->device->CreateCommittedResource(&heapprops, D3D12_HEAP_FLAG_NONE, &vbDesc, D3D12_RESOURCE_STATE_COMMON, NULL, IID_PPV_ARGS(&ib.buffer));
+		core->uploadResource(ib.buffer, worlds.data(), worlds.size() * sizeof(Matrix4), D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER);
+
+		ib.view.BufferLocation = ib.buffer->GetGPUVirtualAddress();
+		ib.view.StrideInBytes = sizeof(Matrix4);
+		ib.view.SizeInBytes = worlds.size() * sizeof(Matrix4);
+		ib.count = (unsigned int)worlds.size();
+		return ib;
+	}
 
 	void createInstanceBuffers(Core* core) 
 	{
 		for (auto& [name, worlds] : instances)
 		{
-			HRESULT hr;
-			D3D12_HEAP_PROPERTIES heapprops{};
-			heapprops.Type = D3D12_HEAP_TYPE_DEFAULT;
-			heapprops.CreationNodeMask = 1;
-			heapprops.VisibleNodeMask = 1;
-
-			D3D12_RESOURCE_DESC vbDesc = {};
-			vbDesc.Width = worlds.size() * sizeof(Matrix4);
-			vbDesc.Height = 1;
-			vbDesc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
-			vbDesc.DepthOrArraySize = 1;
-			vbDesc.MipLevels = 1;
-			vbDesc.SampleDesc.Count = 1;
-			vbDesc.SampleDesc.Quality = 0;
-			vbDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
-
-			InstanceBuffer ib{};
-			core->device->CreateCommittedResource(&heapprops, D3D12_HEAP_FLAG_NONE, &vbDesc, D3D12_RESOURCE_STATE_COMMON, NULL, IID_PPV_ARGS(&ib.buffer));
-			core->uploadResource(ib.buffer, worlds.data(), worlds.size() * sizeof(Matrix4), D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER);
-		
-			ib.view.BufferLocation = ib.buffer->GetGPUVirtualAddress();
-			ib.view.StrideInBytes = sizeof(Matrix4);
-			ib.view.SizeInBytes = worlds.size() * sizeof(Matrix4);
-			ib.count = (unsigned int)worlds.size();
-			instanceBuffers[name] = ib;
+			instanceBuffers[name] = makeInstanceBuffer(core,worlds);
+		}
+		if (grassWorlds.size() != 0) 
+		{
+			grassBuffer = makeInstanceBuffer(core, grassWorlds);
 		}
 	}
 
@@ -127,6 +138,26 @@ public:
 					Matrix4 T = Matrix4::translation(Vec3(x, 0, z));
 					Matrix4 world = T * R * S;
 					instances[model].push_back(world);
+				}
+			}
+			else if (type == "grass") 
+			{
+				ss >> count >> radius >> minScale >> maxScale;
+				std::mt19937 rng(7);
+				std::uniform_real_distribution<float> posDist(-radius, radius);
+				std::uniform_real_distribution<float> rotDist(0.0f, 360.0f);
+				std::uniform_real_distribution<float> scaleDist(minScale, maxScale);
+				for (int i = 0;i < count;i++)
+				{
+					float x = posDist(rng);
+					float z = posDist(rng);
+					float rot = rotDist(rng);
+					float s = scaleDist(rng);
+					Matrix4 S = Matrix4::scaling(Vec3(s, s, s));
+					Matrix4 R = Matrix4::rotateY(rot * std::numbers::pi_v<float> / 180.0f);
+					Matrix4 T = Matrix4::translation(Vec3(x, 0, z));
+					Matrix4 world = T * R * S;
+					grassWorlds.push_back(world);
 				}
 			}
 		}

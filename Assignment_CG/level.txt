@@ -8,3 +8,6 @@ player    0 2 -10
 
 # forest  model                  count  radius  minScale  maxScale
 forest    Models/acacia_003.gem  1000   90      0.008     0.012
+
+# grass   count  radius  minScale  maxScale
+grass     3000   90      0.6       1.2
