@@ -1,3 +1,4 @@
+//return delta time, seconds since last frame
 #pragma once
 #include <chrono>
 

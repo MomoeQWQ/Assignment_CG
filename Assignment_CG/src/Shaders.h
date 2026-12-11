@@ -1,3 +1,4 @@
+//reads and compiles vertex/pixel shader from .txt files
 #pragma once
 
 #include <d3dcompiler.h>

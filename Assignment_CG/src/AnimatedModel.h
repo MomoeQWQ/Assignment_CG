@@ -1,3 +1,4 @@
+//loads skinned mesh, its animations and textures
 #pragma once
 #include <vector>
 #include <string>

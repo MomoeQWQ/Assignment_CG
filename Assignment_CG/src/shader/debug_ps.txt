@@ -1,3 +1,4 @@
+//output solid colour, is used to show wireframe collision boxes
 struct PS_INPUT
 {
 	 float4 Pos : SV_POSITION;

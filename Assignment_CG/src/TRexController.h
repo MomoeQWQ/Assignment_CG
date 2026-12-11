@@ -1,3 +1,4 @@
+// state machine of TRex, switches state by distance to player and selects animation
 #pragma once
 #include "Animation.h"
 #include "GEMMath.h"
@@ -7,6 +8,7 @@
 #include <string>
 
 //Here's the implementation of Animation Controller with a simple state machine
+//In more practical projects, I think AC should be a module(class) rather than this simple one.
 
 class TRexController
 {

@@ -1,3 +1,7 @@
+// Vertex format and input layout
+// Mesh holds vertex and index buffer
+// Procedural geometry with type "Plane", "Sphere", "Cube" and GrassQuad
+// StaticMesh loads GEM models (also seen in "AnimatedModel")
 #pragma once
 #include "GEMMath.h"
 #include "Core.h"

@@ -1,5 +1,5 @@
+//Create Win32 window, keyboard and mouse input
 #pragma once
-
 #define NOMINMAX
 #include <Windows.h>
 #include <string>

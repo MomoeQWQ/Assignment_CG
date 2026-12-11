@@ -1,3 +1,6 @@
+//First-person camera, mouse controls the yaw/pitch, WASD controls movement on the ground plane
+//a really simple implementation of Player: bind HP to Camera
+//If time is enough the Gameplay part should be seperated classes, but this is a CG assignment
 #pragma once
 #include "GEMMath.h"
 #include "Window.h"

@@ -1,3 +1,4 @@
+//transforms vertex by world and view-projection, outputs world-space normal/tangent/position
 cbuffer staticMeshBuffer
 {
 	float4x4 W;

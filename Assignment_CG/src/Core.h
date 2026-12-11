@@ -1,3 +1,4 @@
+//Core wraps the DirectX 12 device, swap chain, command list, root signature, in charge of beginning and finishing each frame
 #pragma once
 #include <d3d12.h>
 #include <dxgi1_6.h>
@@ -219,7 +220,7 @@ public:
 		scDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
 		scDesc.Width = _width;
 		scDesc.Height = _height;
-		scDesc.SampleDesc.Count = 1; // MSAA here
+		scDesc.SampleDesc.Count = 1; // 1 = not use MSAA 
 		scDesc.SampleDesc.Quality = 0;
 		scDesc.BufferCount = 2;
 		scDesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;

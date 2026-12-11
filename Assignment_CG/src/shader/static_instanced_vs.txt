@@ -1,3 +1,4 @@
+//same as "static_vs", but per-instance world matrix is from the second vertex buffer
 cbuffer staticMeshBuffer
 {
 	float4x4 W;

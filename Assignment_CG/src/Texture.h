@@ -1,3 +1,5 @@
+//loads (with stb_image) and creates image and SRV 
+//Texture Manager caches by filename to avoid repeating
 #pragma once
 #include "Core.h"
 #include "stb_image.h"

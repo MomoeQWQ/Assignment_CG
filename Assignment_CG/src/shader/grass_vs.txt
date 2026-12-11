@@ -1,3 +1,4 @@
+//instanced and wind sway, use sine offset scaled by vertex height
 cbuffer staticMeshBuffer
 {
 	float4x4 W;

@@ -1,3 +1,5 @@
+//axis-aligned bounding box(AABB), provides expand and inersection test
+//a simple one, in this project only used in the collision between Player and Trees
 #pragma once
 #include "GEMMath.h"
 

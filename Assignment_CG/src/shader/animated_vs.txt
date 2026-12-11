@@ -1,3 +1,4 @@
+//skinning by blending four bone matrices by weights and then tranforms to world
 cbuffer animatedMeshBuffer : register(b0)
 {
 	float4x4 W;

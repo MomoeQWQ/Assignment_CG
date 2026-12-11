@@ -1,3 +1,4 @@
+//diffuse(Lambert), Blinn-Phong specular, distance fog
 cbuffer lightBuffer : register(b0) 
 {
 	float3 lightDir;

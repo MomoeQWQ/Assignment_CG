@@ -1,3 +1,4 @@
+// normal(normal map's) transformed from tangent to world space, then computed lighting
 Texture2D tex : register(t0);
 Texture2D normalsTexture : register(t1);
 SamplerState samplerLinear : register(s0);

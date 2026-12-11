@@ -14,6 +14,8 @@
 #include <numbers>
 #include <string>
 
+constexpr int WIDTH = 800, HEIGHT = 600;
+
 struct staticMeshBuffer
 {
 	Matrix4 W;
@@ -47,23 +49,22 @@ struct lightingBuffer
 	float fogDensity;
 };
 
-//main loop
 int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	PSTR lpCmdLine, int nCmdShow) 
 {
 	Window w;
-	w.initialization(800, 600, "Assignment_CG");
+	w.initialization(WIDTH, HEIGHT, "Assignment_CG");
 	ShowCursor(FALSE);
 
 	Core core;
-	core.init(w.hwnd, 800, 600);
+	core.init(w.hwnd, WIDTH, HEIGHT);
 
 	TextureManager textureManager;
 
 	//Meshes
-	Mesh mesh;
+	Mesh groundMesh;
 	Plane plane;
-	plane.init(&core, mesh);
+	plane.init(&core, groundMesh);
 
 	Mesh grassMesh;
 	GrassQuad grass;
@@ -84,7 +85,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	Shader shader;
 	PSOManager psos;
 	shader.load("src/shader/static_vs.txt", "src/shader/static_ps.txt");
-	psos.createPSO(&core, "StaticModel", shader.vertexShader, shader.pixelShader, mesh.inputLayoutDesc);
+	psos.createPSO(&core, "StaticModel", shader.vertexShader, shader.pixelShader, groundMesh.inputLayoutDesc);
 	shader.load("src/shader/static_instanced_vs.txt", "src/shader/static_ps.txt");
 	psos.createPSO(&core, "StaticInstanced", shader.vertexShader, shader.pixelShader, getInstancedLayout());
 	shader.load("src/shader/animated_vs.txt", "src/shader/static_ps.txt");
@@ -94,9 +95,9 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	shader.load("src/shader/grass_vs.txt", "src/shader/grass_ps.txt");
 	psos.createPSO(&core, "Grass", shader.vertexShader, shader.pixelShader, getInstancedLayout());
 	shader.load("src/shader/static_vs.txt", "src/shader/ground_ps.txt");
-	psos.createPSO(&core, "Ground", shader.vertexShader, shader.pixelShader, mesh.inputLayoutDesc);
+	psos.createPSO(&core, "Ground", shader.vertexShader, shader.pixelShader, groundMesh.inputLayoutDesc);
 	shader.load("src/shader/static_vs.txt", "src/shader/sky_ps.txt");
-	psos.createPSO(&core, "Sky", shader.vertexShader, shader.pixelShader, mesh.inputLayoutDesc);
+	psos.createPSO(&core, "Sky", shader.vertexShader, shader.pixelShader, groundMesh.inputLayoutDesc);
 	shader.load("src/shader/static_instanced_vs.txt", "src/shader/debug_ps.txt");
 	psos.createPSO(&core, "Debug", shader.vertexShader, shader.pixelShader, getInstancedLayout(), D3D12_FILL_MODE_WIREFRAME);
 
@@ -110,7 +111,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	ConstantBuffer cb_light;
 	cb_light.init(&core, sizeof(lightingBuffer), 2);
 
-	staticMeshBuffer data;
+	staticMeshBuffer staticData;
 	animatedMeshBuffer animData;
 	grassBuffer grassData;
 	lightingBuffer lightingData;
@@ -119,13 +120,13 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	lightingData.fogColour = Vec3(0.42f, 0.46f, 0.47f);
 	lightingData.fogDensity = 0.012f;
 
-	//Timer
+	//Timer and Camera
 	Timer timer;
 	Camera camera;
 
 	//Set up camera
 	camera.position = level.playerStart;
-	Matrix4 p = Matrix4::perspective(std::numbers::pi_v<float>*45.0f / 180.0f, 800.0f / 600.0f, 0.1f, 1000.0f);
+	Matrix4 p = Matrix4::perspective(std::numbers::pi_v<float>*45.0f / 180.0f, (float)WIDTH / HEIGHT, 0.1f, 1000.0f);
 
 	//loading
 	D3D12_GPU_VIRTUAL_ADDRESS gpuAddress{};
@@ -159,6 +160,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	float fpsTimer{}, dt{}, fps{};
 	float totalTime{};
 
+	//main loop
 	while(1)
 	{
 		w.processMessages();
@@ -184,14 +186,14 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		}
 		else{ psos.bind(&core, "StaticModel"); }
 		
-		data.W = Matrix4();
-		data.VP = p * camera.getView();
-		gpuAddress = cb.update(&data, sizeof(data), core.swapchain->GetCurrentBackBufferIndex());
+		staticData.W = Matrix4();
+		staticData.VP = p * camera.getView();
+		gpuAddress = cb.update(&staticData, sizeof(staticData), core.swapchain->GetCurrentBackBufferIndex());
 		core.getCommandList()->SetGraphicsRootConstantBufferView(0, gpuAddress);
 		textureManager.bind(core, "Models/Textures/ground_alb.png");
-		mesh.draw(core);
+		groundMesh.draw(core);
 
-		//draw static meshes(version 4,optional instancing trees)
+		//draw static meshes (optional instancing trees)
 		if(useInstancing)
 		{
 			psos.bind(&core, "StaticInstanced");
@@ -208,8 +210,8 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 				StaticMesh* m = level.meshes[name];
 				for (const Matrix4& world : worlds)
 				{
-					data.W = world;
-					gpuAddress = cb.update(&data, sizeof(data), core.swapchain->GetCurrentBackBufferIndex());
+					staticData.W = world;
+					gpuAddress = cb.update(&staticData, sizeof(staticData), core.swapchain->GetCurrentBackBufferIndex());
 					core.getCommandList()->SetGraphicsRootConstantBufferView(0, gpuAddress);
 					m->draw(core, &textureManager);
 				}
@@ -234,13 +236,14 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 		//draw TRex(animated)
 		int n{ 0 };
+		//all TRexes share one PSO
 		if (useNormalMap) 
 		{
 			psos.bind(&core, "AnimatedNormal");
 		}
 		else
 		{
-			psos.bind(&core, "AnimatedModel");//all TRexes share one PSO
+			psos.bind(&core, "AnimatedModel");
 		}
 		
 		animData.VP = p * camera.getView();
@@ -258,13 +261,14 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 		//draw sky
 		psos.bind(&core, "Sky");
-		data.W = Matrix4::translation(camera.position);
-		data.VP = p * camera.getView();
-		gpuAddress = cb.update(&data, sizeof(data), core.swapchain->GetCurrentBackBufferIndex());
+		staticData.W = Matrix4::translation(camera.position);
+		staticData.VP = p * camera.getView();
+		gpuAddress = cb.update(&staticData, sizeof(staticData), core.swapchain->GetCurrentBackBufferIndex());
 		core.getCommandList()->SetGraphicsRootConstantBufferView(0, gpuAddress);
 		textureManager.bind(core, "Models/Textures/sky.jpg");
 		skyMesh.draw(core);
 
+		//fps and window text
 		frameCount++;
 		fpsTimer += dt;
 		if(fpsTimer >= 0.5f)
@@ -273,8 +277,16 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 			fpsTimer = 0.0f;
 			frameCount = 0;
 		}
-		SetWindowTextA(w.hwnd, ("HP: " + std::to_string(camera.hp) + " T-Rex num: " + std::to_string(n) + " / " + std::to_string(trexes.size()) 
-			+ " Instance mode: " + (useInstancing?"On":"Off") + " FPS: " + std::to_string(fps)).c_str());
+		std::string result{};
+		if (camera.hp <= 0)
+			result = "YOU LOSE | ";
+		else if (n == 0)
+			result = "YOU WIN | ";
+		SetWindowTextA(w.hwnd, (result + " HP: " + std::to_string(camera.hp) + " | T-Rex num: " + std::to_string(n) + " / " + std::to_string(trexes.size()) 
+			+ " | " + std::to_string((int)fps) + " FPS " + std::to_string(1000.0f / fps) + " ms " +
+			" | [I]nst " + (useInstancing ? "On" : "Off") + 
+			" | [N]ormal " + (useNormalMap ? "On" : "Off") +
+			" | [B]ox " + (showBoxes ? "On" : "Off") + " [F] attack").c_str());
 
 		core.finishFrame();
 

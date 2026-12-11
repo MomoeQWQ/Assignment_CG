@@ -1,3 +1,4 @@
+//an upload heap with one slot per draw call, and resets every frame
 #pragma once
 #include <d3d12.h>
 #include "Core.h"

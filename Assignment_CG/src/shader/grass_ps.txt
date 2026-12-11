@@ -1,3 +1,4 @@
+//alpha test, discards transparent pixels
 cbuffer lightBuffer : register(b0) 
 {
 	float3 lightDir;

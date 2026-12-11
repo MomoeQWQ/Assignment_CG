@@ -1,3 +1,4 @@
+//skeleton, animation sequence, interpolates between frames, computing the final bone matrices
 #pragma once
 #include <string>
 #include <vector>

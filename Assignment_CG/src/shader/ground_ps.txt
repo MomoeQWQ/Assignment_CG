@@ -1,3 +1,4 @@
+//similar to static_ps, but normal is from normal map, and lighting is computed in tangent space
 cbuffer lightBuffer : register(b0) 
 {
 	float3 lightDir;

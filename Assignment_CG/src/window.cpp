@@ -90,10 +90,12 @@ void Window::initialization(int window_width, int window_height, std::string win
 	wc.lpszClassName = wname.c_str();
 	wc.cbSize = sizeof(WNDCLASSEX);
 	RegisterClassEx(&wc);
-	width = window_width;
-	height = window_height;
 	DWORD style = WS_OVERLAPPEDWINDOW | WS_VISIBLE;
-	hwnd = CreateWindowEx(WS_EX_APPWINDOW, wname.c_str(), wname.c_str(), style, window_x, window_y, width, height, NULL, NULL, hinstance, this);
+	int sWidth = GetSystemMetrics(SM_CXSCREEN);
+	int sHeight = GetSystemMetrics(SM_CYSCREEN);
+	int x = (sWidth - window_width) / 2;
+	int y = (sHeight - window_height) / 2;
+	hwnd = CreateWindowEx(WS_EX_APPWINDOW, wname.c_str(), wname.c_str(), style, x, y, window_width, window_height, NULL, NULL, hinstance, this);
 
 	//global window pointer
 	window = this;
