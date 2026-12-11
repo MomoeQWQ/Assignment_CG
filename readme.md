@@ -1,5 +1,6 @@
 # Assignment of Computer Graphics
 
+Github repo link: <https://github.com/MomoeQWQ/Assignment_CG>
 assignment of module WM9M2, u5794301, J.C. Peng.
 A first-personl small game, a forest with TRexes.
 
