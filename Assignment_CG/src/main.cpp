@@ -76,6 +76,10 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	Sphere sphere;
 	sphere.init(&core, skyMesh, 16, 32, 500.0f);
 
+	Mesh cubeMesh;
+	Cube cube;
+	cube.init(&core, cubeMesh);
+
 	//Shader and PSO
 	Shader shader;
 	PSOManager psos;
@@ -91,6 +95,8 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	psos.createPSO(&core, "Ground", shader.vertexShader, shader.pixelShader, mesh.inputLayoutDesc);
 	shader.load("src/shader/static_vs.txt", "src/shader/sky_ps.txt");
 	psos.createPSO(&core, "Sky", shader.vertexShader, shader.pixelShader, mesh.inputLayoutDesc);
+	shader.load("src/shader/static_instanced_vs.txt", "src/shader/debug_ps.txt");
+	psos.createPSO(&core, "Debug", shader.vertexShader, shader.pixelShader, getInstancedLayout(), D3D12_FILL_MODE_WIREFRAME);
 
 	//Constant Buffer and set Data
 	ConstantBuffer cb;
@@ -143,8 +149,10 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	bool fWasDown = false;
 	bool iWasDown = false;
 	bool nWasDown = false;
+	bool bWasDown = false;
 	bool useInstancing = true;
 	bool useNormalMap = true;
+	bool showBoxes = false;
 	int frameCount{};
 	float fpsTimer{}, dt{}, fps{};
 	float totalTime{};
@@ -204,6 +212,13 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 					m->draw(core, &textureManager);
 				}
 			}
+		}
+
+		//draw boxes(Debug)
+		if (showBoxes) 
+		{
+			psos.bind(&core, "Debug");
+			cubeMesh.drawInstanced(core, level.colliderBuffer.view, level.colliderBuffer.count);
 		}
 		
 		//draw grass
@@ -277,8 +292,14 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 			useNormalMap = !useNormalMap;
 		}
 
+		if (w.keys['B'] && !bWasDown)
+		{
+			showBoxes = !showBoxes;
+		}
+
 		fWasDown = w.keys['F'];
 		iWasDown = w.keys['I'];
 		nWasDown = w.keys['N'];
+		bWasDown = w.keys['B'];
 	}
 }

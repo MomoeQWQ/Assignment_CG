@@ -106,5 +106,8 @@
     <Text Include="src\shader\sky_ps.txt">
       <Filter>Resources</Filter>
     </Text>
+    <Text Include="src\shader\debug_ps.txt">
+      <Filter>Resources</Filter>
+    </Text>
   </ItemGroup>
 </Project>

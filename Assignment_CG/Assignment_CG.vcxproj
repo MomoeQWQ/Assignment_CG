@@ -160,6 +160,7 @@
   <ItemGroup>
     <Text Include="level.txt" />
     <Text Include="src\shader\animated_vs.txt" />
+    <Text Include="src\shader\debug_ps.txt" />
     <Text Include="src\shader\grass_ps.txt" />
     <Text Include="src\shader\grass_vs.txt" />
     <Text Include="src\shader\ground_ps.txt" />

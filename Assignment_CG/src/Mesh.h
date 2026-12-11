@@ -330,6 +330,7 @@ public:
 
 class Cube 
 {
+public:
 	void init(Core* core, Mesh& mesh)
 	{
 		std::vector <STATIC_VERTEX > vertices;

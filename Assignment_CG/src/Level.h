@@ -26,8 +26,10 @@ public:
 	std::map<std::string, InstanceBuffer> instanceBuffers;
 	std::vector<Vec3> trexSpawns;
 	std::vector<Matrix4> grassWorlds;
+	std::vector<Matrix4> colliderWorlds;
 	Vec3 playerStart;
 	InstanceBuffer grassBuffer;
+	InstanceBuffer colliderBuffer;
 	std::vector<AABB> colliders;
 
 	InstanceBuffer makeInstanceBuffer(Core* core, const std::vector<Matrix4>& worlds) 
@@ -81,7 +83,7 @@ public:
 		}
 	}
 	
-	void createColliders() 
+	void createColliders(Core* core) 
 	{
 		for (auto& [name, worlds] : instances) 
 		{
@@ -98,8 +100,13 @@ public:
 				box.expand(world.mulPoint(Vec3(b.min.x, b.max.y, b.max.z)));
 				box.expand(world.mulPoint(Vec3(b.max.x, b.max.y, b.max.z)));
 				colliders.push_back(box);
+				Vec3 centre = (box.min + box.max) * 0.5f;
+				Vec3 size = box.max - box.min;
+				Matrix4 m = Matrix4::translation(centre) * Matrix4::scaling(size);
+				colliderWorlds.push_back(m);
 			}
 		}
+		colliderBuffer = makeInstanceBuffer(core, colliderWorlds);
 	}
 
 	void load(Core* core, TextureManager* tm, const std::string& filename) 
@@ -190,7 +197,7 @@ public:
 			}
 		}
 		createInstanceBuffers(core);
-		createColliders();
+		createColliders(core);
 	}
 
 	AABB playerBox(const Vec3& pos) 
