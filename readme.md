@@ -1,12 +1,15 @@
 # Assignment of Computer Graphics
 
 Github repo link: <https://github.com/MomoeQWQ/Assignment_CG>
+
 assignment of module WM9M2, u5794301, J.C. Peng.
+
 A first-personl small game, a forest with TRexes.
 
 ## 1.How to run
 
 Double Click Assignment_CG.exe file, Windows 10/11 x64.
+
 The exe loads models/, src/shaders, level.txt by relative paths, so keep them in the same folder as the exe.
 
 File Structure:
@@ -37,12 +40,17 @@ Additional: light constant buffer + Blinn-Phong、distance fog、T-rex normal ma
 ## 4.Level file format
 
 data-driven level, supports 5 types now: static/trex/player/forest/grass
+
 level.txt comments the parameters, their usages are easy to guess according to their names
 
 ## 5.Assets and third-party code
 
 GEM model and GEMLoader.h and stb_image.h: provided in class
+
 Sky: ambientCG Day Sky HDRI 063 B，CC0
+
 Grass and Ground: open sources from <https://opengameart.org/>
+
 Basic framework: from class coursewares
+
 AI was only used to plan, all codes and shaders were hand-written
