@@ -327,3 +327,33 @@ public:
 		mesh.init(core, vertices, indices);
 	}
 };
+
+class Cube 
+{
+	void init(Core* core, Mesh& mesh)
+	{
+		std::vector <STATIC_VERTEX > vertices;
+		vertices.push_back(addVertex(Vec3(-0.5, -0.5, -0.5), Vec3(0, 1, 0), 0, 0));
+		vertices.push_back(addVertex(Vec3(0.5, -0.5, -0.5), Vec3(0, 1, 0), 0, 0));
+		vertices.push_back(addVertex(Vec3(-0.5, 0.5, -0.5), Vec3(0, 1, 0), 0, 0));
+		vertices.push_back(addVertex(Vec3(0.5, 0.5, -0.5), Vec3(0, 1, 0), 0, 0));
+		vertices.push_back(addVertex(Vec3(-0.5, -0.5, 0.5), Vec3(0, 1, 0), 0, 0));
+		vertices.push_back(addVertex(Vec3(0.5, -0.5, 0.5), Vec3(0, 1, 0), 0, 0));
+		vertices.push_back(addVertex(Vec3(-0.5, 0.5, 0.5), Vec3(0, 1, 0), 0, 0));
+		vertices.push_back(addVertex(Vec3(0.5, 0.5, 0.5), Vec3(0, 1, 0), 0, 0));
+		std::vector <unsigned int > indices;
+		indices.push_back(0); indices.push_back(1); indices.push_back(3);
+		indices.push_back(0); indices.push_back(3); indices.push_back(2);
+		indices.push_back(4); indices.push_back(5); indices.push_back(7);
+		indices.push_back(4); indices.push_back(7); indices.push_back(6);
+		indices.push_back(0); indices.push_back(2); indices.push_back(6);
+		indices.push_back(0); indices.push_back(6); indices.push_back(4);
+		indices.push_back(1); indices.push_back(3); indices.push_back(7);
+		indices.push_back(1); indices.push_back(7); indices.push_back(5);
+		indices.push_back(0); indices.push_back(1); indices.push_back(5);
+		indices.push_back(0); indices.push_back(5); indices.push_back(4);
+		indices.push_back(2); indices.push_back(3); indices.push_back(7);
+		indices.push_back(2); indices.push_back(7); indices.push_back(6);
+		mesh.init(core, vertices, indices);
+	}
+};

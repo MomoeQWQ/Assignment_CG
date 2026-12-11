@@ -6,6 +6,8 @@ cbuffer lightBuffer : register(b0)
 	float pad1;
 	float3 cameraPos;
 	float pad2;
+	float3 fogColour;
+	float fogDensity;
 };
 
 Texture2D tex : register(t0);
@@ -35,5 +37,8 @@ float4 PS(PS_INPUT input) : SV_Target0
 	 float3 ambient = float3(0.1, 0.1, 0.1);
 	 float3 lit = (rho / PI ) * (L * max(dot(omega_i , N), 0.0)+ambient);
 	 lit = lit + specular;
+	 float fogL = length(cameraPos - input.WorldPos);
+	 float fogQ = 1.0 - exp(-pow(fogL * fogDensity, 2.0));
+	 lit = lerp(lit, fogColour, fogQ);
 	 return float4( lit , 1.0 );
 }

@@ -43,6 +43,8 @@ struct lightingBuffer
 	float pad1;
 	Vec3 cameraPos;
 	float pad2;
+	Vec3 fogColour;
+	float fogDensity;
 };
 
 //main loop
@@ -90,7 +92,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	shader.load("src/shader/static_vs.txt", "src/shader/sky_ps.txt");
 	psos.createPSO(&core, "Sky", shader.vertexShader, shader.pixelShader, mesh.inputLayoutDesc);
 
-	//Constant Buffer
+	//Constant Buffer and set Data
 	ConstantBuffer cb;
 	cb.init(&core, sizeof(staticMeshBuffer), 2);
 
@@ -106,14 +108,18 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	lightingBuffer lightingData;
 	lightingData.lightDir = Vec3(-0.95f, 0.31f, 0.0f);
 	lightingData.lightColour = Vec3(6.0f, 5.6f, 5.0f);
+	lightingData.fogColour = Vec3(0.42f, 0.46f, 0.47f);
+	lightingData.fogDensity = 0.012f;
 
+	//Timer
 	Timer timer;
 	Camera camera;
 
-	//set up camera
+	//Set up camera
 	camera.position = level.playerStart;
 	Matrix4 p = Matrix4::perspective(std::numbers::pi_v<float>*45.0f / 180.0f, 800.0f / 600.0f, 0.1f, 1000.0f);
 
+	//loading
 	D3D12_GPU_VIRTUAL_ADDRESS gpuAddress{};
 
 	textureManager.load(&core, "Models/Textures/ground_alb.png");
@@ -133,12 +139,12 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		trexes.push_back(t);
 	}
 
+	//logic paras
 	bool fWasDown = false;
 	bool iWasDown = false;
 	bool nWasDown = false;
 	bool useInstancing = true;
 	bool useNormalMap = true;
-
 	int frameCount{};
 	float fpsTimer{}, dt{}, fps{};
 	float totalTime{};
@@ -247,6 +253,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 		core.finishFrame();
 
+		//check input and react
 		if(w.keys[VK_ESCAPE])
 		{
 			break;

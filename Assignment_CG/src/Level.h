@@ -116,7 +116,7 @@ public:
 			std::string type;
 			std::string model;
 			float x, y, z, rot, s;
-			float count, radius, minScale, maxScale;
+			float count, radius, minScale, maxScale, clear;
 			ss >> type;
 
 			if (type == "static")
@@ -144,7 +144,7 @@ public:
 			}
 			else if (type == "forest") 
 			{
-				ss >> model >> count >> radius >> minScale >> maxScale;
+				ss >> model >> count >> radius >> minScale >> maxScale >> clear;
 				ensureLoaded(core, tm, model);
 				std::mt19937 rng(42);
 				std::uniform_real_distribution<float> posDist(-radius, radius);
@@ -156,6 +156,11 @@ public:
 					float z = posDist(rng);
 					float rot = rotDist(rng);
 					float s = scaleDist(rng);
+					// a spare space
+					if (x * x + z * z < clear * clear)
+					{
+						continue;
+					}
 					Matrix4 S = Matrix4::scaling(Vec3(s, s, s));
 					Matrix4 R = Matrix4::rotateY(rot * std::numbers::pi_v<float> / 180.0f);
 					Matrix4 T = Matrix4::translation(Vec3(x, 0, z));

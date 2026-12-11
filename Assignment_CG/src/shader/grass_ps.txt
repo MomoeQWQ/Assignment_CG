@@ -6,6 +6,8 @@ cbuffer lightBuffer : register(b0)
 	float pad1;
 	float3 cameraPos;
 	float pad2;
+	float3 fogColour;
+	float fogDensity;
 };
 
 
@@ -19,6 +21,7 @@ struct PS_INPUT
 	 float3 Normal : NORMAL;
 	 float4 Tangent : TANGENT;
 	 float2 TexCoords : TEXCOORD;
+	 float3 WorldPos : POSITION1;
 };
 
 float4 PS(PS_INPUT input) : SV_Target0
@@ -31,5 +34,8 @@ float4 PS(PS_INPUT input) : SV_Target0
 	 float3 L = lightColour;
 	 float3 ambient = float3(0.1, 0.1, 0.1);
 	 float3 lit = (rho / PI ) * (L * max(dot(omega_i , N), 0.0)+ambient);
+	 float fogL = length(cameraPos - input.WorldPos);
+	 float fogQ = 1.0 - exp(-pow(fogL * fogDensity, 2.0));
+	 lit = lerp(lit, fogColour, fogQ);
 	 return float4( lit , 1.0 );
 }
