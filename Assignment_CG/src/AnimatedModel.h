@@ -35,6 +35,10 @@ public:
 			std::string str = gemmeshes[i].material.find("albedo").getValue();
 			textureFilenames.push_back(str);
 			textures->load(core, str);
+
+			std::string nh = str;
+			nh.replace(nh.find("_alb"), 4, "_nh");
+			textures->load(core, nh, DXGI_FORMAT_R8G8B8A8_UNORM);
 		}
 
 		//bones

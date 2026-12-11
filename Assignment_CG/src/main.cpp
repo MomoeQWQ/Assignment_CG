@@ -89,6 +89,8 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	psos.createPSO(&core, "StaticInstanced", shader.vertexShader, shader.pixelShader, getInstancedLayout());
 	shader.load("src/shader/animated_vs.txt", "src/shader/static_ps.txt");
 	psos.createPSO(&core, "AnimatedModel", shader.vertexShader, shader.pixelShader, getAnimatedLayout());
+	shader.load("src/shader/animated_vs.txt", "src/shader/animated_ps.txt");
+	psos.createPSO(&core, "AnimatedNormal", shader.vertexShader, shader.pixelShader, getAnimatedLayout());
 	shader.load("src/shader/grass_vs.txt", "src/shader/grass_ps.txt");
 	psos.createPSO(&core, "Grass", shader.vertexShader, shader.pixelShader, getInstancedLayout());
 	shader.load("src/shader/static_vs.txt", "src/shader/ground_ps.txt");
@@ -232,7 +234,15 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 		//draw TRex(animated)
 		int n{ 0 };
-		psos.bind(&core, "AnimatedModel");//all TRexes share one PSO
+		if (useNormalMap) 
+		{
+			psos.bind(&core, "AnimatedNormal");
+		}
+		else
+		{
+			psos.bind(&core, "AnimatedModel");//all TRexes share one PSO
+		}
+		
 		animData.VP = p * camera.getView();
 		for (auto& t : trexes) 
 		{

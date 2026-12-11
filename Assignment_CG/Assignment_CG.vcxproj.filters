@@ -109,5 +109,8 @@
     <Text Include="src\shader\debug_ps.txt">
       <Filter>Resources</Filter>
     </Text>
+    <Text Include="src\shader\animated_ps.txt">
+      <Filter>Resources</Filter>
+    </Text>
   </ItemGroup>
 </Project>
