@@ -35,6 +35,16 @@ struct grassBuffer
 	float pad[3];
 };
 
+struct lightingBuffer 
+{
+	Vec3 lightDir;
+	float pad0;
+	Vec3 lightColour;
+	float pad1;
+	Vec3 cameraPos;
+	float pad2;
+};
+
 //main loop
 int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	PSTR lpCmdLine, int nCmdShow) 
@@ -87,9 +97,15 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	ConstantBuffer cb_anim;
 	cb_anim.init(&core, sizeof(animatedMeshBuffer), 2);
 
+	ConstantBuffer cb_light;
+	cb_light.init(&core, sizeof(lightingBuffer), 2);
+
 	staticMeshBuffer data;
 	animatedMeshBuffer animData;
 	grassBuffer grassData;
+	lightingBuffer lightingData;
+	lightingData.lightDir = Vec3(-0.95f, 0.31f, 0.0f);
+	lightingData.lightColour = Vec3(6.0f, 5.6f, 5.0f);
 
 	Timer timer;
 	Camera camera;
@@ -133,6 +149,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		core.beginFrame();
 		cb.reset();
 		cb_anim.reset();
+		cb_light.reset();
 		
 		//refresh dt
 		dt = timer.dt();
@@ -142,6 +159,9 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 		//draw ground
 		core.beginRenderPass();
+		lightingData.cameraPos = camera.position;
+		gpuAddress = cb_light.update(&lightingData, sizeof(lightingData), core.swapchain->GetCurrentBackBufferIndex());
+		core.getCommandList()->SetGraphicsRootConstantBufferView(1, gpuAddress);
 		if(useNormalMap)
 		{
 			psos.bind(&core, "Ground");

@@ -21,6 +21,7 @@ struct PS_INPUT
 	float3 Normal : NORMAL;
 	float4 Tangent : TANGENT;
 	float2 TexCoords : TEXCOORD;
+	float3 WorldPos : POSITION1;
 };
 
 PS_INPUT VS( VS_INPUT input ) 
@@ -28,6 +29,7 @@ PS_INPUT VS( VS_INPUT input )
 	PS_INPUT output;
 	float4 p = mul ( input .Pos , input.World);
 	p.x += sin(time * 2.0 + (p.x + p.z) * 0.5) * 0.15 * input.Pos.y;
+	output.WorldPos = p.xyz;
 	output.Pos = mul(p, VP);
 	output.Normal = mul ( input .Normal , (float3x3)input.World);
 	output.Tangent.xyz = mul ( input .Tangent.xyz , (float3x3)input.World);

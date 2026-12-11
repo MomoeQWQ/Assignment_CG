@@ -1,3 +1,14 @@
+cbuffer lightBuffer : register(b0) 
+{
+	float3 lightDir;
+	float pad0;
+	float3 lightColour;
+	float pad1;
+	float3 cameraPos;
+	float pad2;
+};
+
+
 Texture2D tex : register(t0);
 Texture2D normalsTexture : register(t1);
 SamplerState samplerLinear : register(s0);
@@ -9,6 +20,7 @@ struct PS_INPUT
 	 float3 Normal : NORMAL;
 	 float4 Tangent : TANGENT;
 	 float2 TexCoords : TEXCOORD;
+	 float3 WorldPos : POSITION1;
 };
 
 float4 PS(PS_INPUT input) : SV_Target0
@@ -21,12 +33,18 @@ float4 PS(PS_INPUT input) : SV_Target0
 	 float3x3 TBN = float3x3(tangent, binormal, normal);
 	 float3 mapNormal = normalsTexture.Sample ( samplerLinear , input.TexCoords ). xyz ;
 	 mapNormal = normalize(mapNormal * 2.0 - 1.0);
-	 float3 omega_i = normalize(float3(1.0, 1.0, 0.0));
+	 float3 omega_i = normalize(lightDir);
 	 float3 localLightDir = mul ( omega_i , transpose(TBN));
-	 
+	 float3 viewDirWorld = normalize(cameraPos - input.WorldPos);
+	 float3 localViewDir =  mul ( viewDirWorld , transpose(TBN));
+	 float3 H = normalize(localLightDir + localViewDir);
+	 float spec = pow(max(dot(mapNormal, H), 0.0), 32.0);
+
 	 float3 rho = colour.rgb;
-	 float3 L = float3(3.0, 3.0, 3.0);
+	 float3 L = lightColour;
+	  float3 specular = L * 0.02 * spec;
 	 float3 ambient = float3(0.1, 0.1, 0.1);
 	 float3 lit = (rho / PI ) * (L * max(dot(localLightDir , mapNormal), 0.0)+ambient);
+	 lit = lit + specular;
 	 return float4( lit , 1.0 );
 }
